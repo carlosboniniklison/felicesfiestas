@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<!--
+  ==============================================================================
+  Proyecto: Tarjeta de felicitación web (Felices Fiestas)
+  Autor:    Carlos Boni con ayuda de Gemini Pro - Hydrogen
+  Fecha:    Diciembre de 2026
+  Descripción:
+    Codificado en HTML5, CSS3 y JavaScript puro, bajo mi tutoría,
+    diseñado como mensaje de felicitación personalizado para enviar a mis
+    allegados en diciembre de 2026.
+  ==============================================================================
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡Felices Fiestas!</title>
+  <style>
+    :root {
+      --bg-color: #050508;
+      --card-bg: rgba(12, 12, 18, 0.50); /* 50% transparencia */
+      --gold: #ffd45c;
+      --gold-soft: rgba(255, 212, 92, 0.45);
+      --text-main: #ffffff;
+      --text-muted: #e8e6e0;
+      --radius: clamp(14px, 3vw, 22px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #ffffff, transparent),
+        radial-gradient(1px 1px at 28% 42%, #dceeff, transparent),
+        radial-gradient(2px 2px at 45% 12%, #fff8d6, transparent),
+        radial-gradient(1.5px 1.5px at 68% 35%, #ffffff, transparent),
+        radial-gradient(1px 1px at 84% 15%, #cce6ff, transparent),
+        radial-gradient(2px 2px at 92% 72%, #ffffff, transparent),
+        radial-gradient(1px 1px at 15% 84%, #fff2c2, transparent),
+        radial-gradient(1.5px 1.5px at 56% 88%, #dceeff, transparent),
+        radial-gradient(1px 1px at 76% 62%, #ffffff, transparent);
+      font-family: Georgia, 'Times New Roman', serif;
+      color: var(--text-main);
+      padding: clamp(1rem, 4vw, 2.5rem);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Botón de audio navideño arriba a la derecha */
+    .audio-btn {
+      position: fixed;
+      top: clamp(0.85rem, 3vw, 1.5rem);
+      right: clamp(0.85rem, 3vw, 1.5rem);
+      z-index: 10;
+      width: clamp(44px, 8vw, 52px);
+      height: clamp(44px, 8vw, 52px);
+      border-radius: 50%;
+      border: 1px solid var(--gold-soft);
+      background: rgba(15, 15, 24, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: invitePulse 2.4s ease-in-out infinite;
+    }
+
+    .audio-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--gold);
+    }
+
+    .audio-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .audio-btn[aria-pressed="true"] {
+      animation: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 212, 92, 0.4);
+      background: rgba(30, 26, 14, 0.78);
+    }
+
+    .audio-btn svg {
+      width: 62%;
+      height: 62%;
+    }
+
+    .audio-btn .icon-on { display: none; }
+    .audio-btn .icon-off { display: block; }
+    .audio-btn[aria-pressed="true"] .icon-on { display: block; }
+    .audio-btn[aria-pressed="true"] .icon-off { display: none; }
+
+    @keyframes invitePulse {
+      0%, 100% { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(255, 212, 92, 0.35); }
+      50%      { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(255, 212, 92, 0); }
+    }
+
+    /* Nieve */
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 18% 28%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 42% 68%, rgba(220, 240, 255, 0.7), transparent),
+        radial-gradient(2.5px 2.5px at 74% 22%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(2px 2px at 86% 62%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(1.5px 1.5px at 12% 82%, rgba(220, 240, 255, 0.65), transparent);
+      background-size: 220px 220px;
+      animation: snowfall 8s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes snowfall {
+      from { transform: translateY(-220px); }
+      to { transform: translateY(220px); }
+    }
+
+    /* Capa de iconos detrás de la tarjeta (z-index: 1 < 2) */
+    .motifs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .motif {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: clamp(46px, 7.5vw, 76px);
+      height: auto;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
+      animation: drift var(--dur, 6s) linear infinite var(--delay, 0s);
+    }
+
+    .m-star     { width: clamp(110px, 18vw, 190px); filter: drop-shadow(0 0 14px rgba(140, 210, 255, 0.85)); }
+    .m-sleigh   { width: clamp(100px, 16vw, 165px); }
+    .m-tree     { width: clamp(58px, 9vw, 90px); }
+    .m-nativity { width: clamp(60px, 9.5vw, 94px); }
+
+    @keyframes drift {
+      0% {
+        transform: translate(var(--start-x, -20vw), var(--start-y, 50vh)) rotate(var(--rot, 0deg)) scale(0.92);
+        opacity: 0;
+      }
+      12% { opacity: 0.95; }
+      50% {
+        opacity: 0.95;
+        transform: translate(
+          calc((var(--start-x) + var(--end-x)) / 2),
+          calc((var(--start-y) + var(--end-y)) / 2)
+        ) rotate(var(--rot, 0deg)) scale(1.04);
+      }
+      88% { opacity: 0.95; }
+      100% {
+        transform: translate(var(--end-x, 120vw), var(--end-y, 50vh)) rotate(var(--rot, 0deg)) scale(0.92);
+        opacity: 0;
+      }
+    }
+
+    /* Parpadeo de luces del árbol */
+    .twinkle { animation: blink 1.2s ease-in-out infinite alternate; }
+    .twinkle.d1 { animation-delay: 0.3s; }
+    .twinkle.d2 { animation-delay: 0.6s; }
+    .twinkle.d3 { animation-delay: 0.9s; }
+
+    @keyframes blink {
+      from { opacity: 0.35; }
+      to   { opacity: 1; }
+    }
+
+    /* Tarjeta principal con 50% de transparencia */
+    .card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 34rem);
+      background: var(--card-bg);
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius);
+      padding: clamp(2rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 2.75rem);
+      text-align: center;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: clamp(0.7rem, 2vw, 0.8rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.85rem;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 5vw, 2.5rem);
+      font-weight: normal;
+      color: var(--gold);
+      line-height: 1.2;
+      margin-bottom: clamp(1rem, 3vw, 1.5rem);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .recipient {
+      font-size: clamp(1.25rem, 3.5vw, 1.6rem);
+      font-style: italic;
+      color: #ffffff;
+      margin-bottom: clamp(0.85rem, 2.5vw, 1.25rem);
+      word-break: break-word;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .message {
+      font-size: clamp(1rem, 2.5vw, 1.125rem);
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      white-space: pre-line;
+      transition: opacity 0.35s ease;
+    }
+
+    .signature {
+      font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+      color: var(--gold);
+      border-top: 1px solid rgba(255, 212, 92, 0.3);
+      padding-top: 1.15rem;
+      letter-spacing: 0.04em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snow, .twinkle, .audio-btn { animation: none; }
+      .motif {
+        animation: none;
+        opacity: 0.5;
+        transform: translate(10vw, 10vh);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Villancico en la misma carpeta (renombra el src si tu .mp3 se llama distinto) -->
+  <audio id="bgMusic" src="./villancico.mp3" loop preload="none"></audio>
+
+  <!-- Botón altavoz navideño -->
+  <button
+    type="button"
+    id="audioToggle"
+    class="audio-btn"
+    aria-pressed="false"
+    aria-label="Activar villancico"
+    title="Activar villancico"
+  >
+    <!-- Icono: desactivado (invita a pulsar) -->
+    <svg class="icon-off" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <!-- Hoja de muérdago y bayas -->
+      <path d="M16 11 C11 9 8 6 9 2 C13 4 15 7 16 11 Z" fill="#2d9348"/>
+      <path d="M16 11 C21 9 24 6 23 2 C19 4 17 7 16 11 Z" fill="#25803d"/>
+      <circle cx="16" cy="11" r="2.2" fill="#e63946"/>
+      <!-- Altavoz -->
+      <path d="M6 16 H11 L18 10 V28 L11 22 H6 Z" fill="#ffd45c" stroke="#ffd45c" stroke-width="1.2" stroke-linejoin="round"/>
+      <!-- Marca de silencio -->
+      <path d="M23 15 L31 23 M31 15 L23 23" stroke="#e63946" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Icono: activado (sonando con ondas) -->
+    <svg class="icon-on" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <!-- Hoja de muérdago y bayas -->
+      <path d="M16 11 C11 9 8 6 9 2 C13 4 15 7 16 11 Z" fill="#2d9348"/>
+      <path d="M16 11 C21 9 24 6 23 2 C19 4 17 7 16 11 Z" fill="#25803d"/>
+      <circle cx="16" cy="11" r="2.2" fill="#e63946"/>
+      <!-- Altavoz -->
+      <path d="M6 16 H11 L18 10 V28 L11 22 H6 Z" fill="#ffd45c" stroke="#ffd45c" stroke-width="1.2" stroke-linejoin="round"/>
+      <!-- Ondas sonoras -->
+      <path d="M22 14.5 C24.5 17 24.5 21 22 23.5" stroke="#ffd45c" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M26 11 C30.5 15.5 30.5 22.5 26 27" stroke="#ffd45c" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+    </svg>
+  </button>
+
+  <div class="snow" aria-hidden="true"></div>
+
+  <div class="motifs" aria-hidden="true">
+    <!-- 1. Estrella fugaz de Belén -->
+    <svg class="motif m-star" viewBox="0 0 180 64" fill="none">
+      <defs>
+        <linearGradient id="cometTail" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="#4da6ff" stop-opacity="0"/>
+          <stop offset="60%" stop-color="#99d6ff" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+        </linearGradient>
+      </defs>
+      <path d="M4 32 L145 20 L145 44 Z" fill="url(#cometTail)"/>
+      <path d="M148 4 L154 24 L174 32 L154 40 L148 60 L142 40 L122 32 L142 24 Z" fill="#ffffff"/>
+      <circle cx="148" cy="32" r="5.5" fill="#d9f0ff"/>
+    </svg>
+
+    <!-- 2. Trineo con renos -->
+    <svg class="motif m-sleigh" viewBox="0 0 140 52" fill="none">
+      <path d="M8 40h38c7 0 11-5 11-10" stroke="#ffd45c" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M14 32h30v-9c0-3-2-5-5-5h-7l-4 7H14z" fill="#d62828" stroke="#ffd45c" stroke-width="1.5"/>
+      <path d="M44 25c16 0 22 2 40 0" stroke="#ffd45c" stroke-width="1.2"/>
+      <path d="M80 34l5-10h10l4-6M85 34v8M94 34v8" stroke="#b07d4f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M99 18l3-5M99 18l-1-6" stroke="#e6ccb2" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="101" cy="19" r="1.8" fill="#ff3b30"/>
+      <path d="M108 32l5-10h10l4-6M113 32v8M122 32v8" stroke="#a06c3e" stroke-width="3" stroke-linecap="round"/>
+      <path d="M127 16l3-5M127 16l-1-6" stroke="#e6ccb2" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="129" cy="17" r="1.6" fill="#ff3b30"/>
+    </svg>
+
+    <!-- 3. Árbol de Navidad -->
+    <svg class="motif m-tree" viewBox="0 0 64 80" fill="none">
+      <rect x="27" y="64" width="10" height="12" rx="1.5" fill="#6f4518"/>
+      <polygon points="32,8 14,32 50,32" fill="#1b7a3d"/>
+      <polygon points="32,22 10,48 54,48" fill="#156834"/>
+      <polygon points="32,36 6,66 58,66" fill="#0f5429"/>
+      <path d="M32 2l2 4.5 5 .5-3.8 3.2 1.2 4.8-4.4-2.6-4.4 2.6 1.2-4.8L25 7l5-.5z" fill="#ffd45c"/>
+      <circle class="twinkle" cx="26" cy="24" r="2.6" fill="#ff4d4d"/>
+      <circle class="twinkle d1" cx="37" cy="27" r="2.4" fill="#ffd45c"/>
+      <circle class="twinkle d2" cx="22" cy="40" r="2.8" fill="#4da6ff"/>
+      <circle class="twinkle d3" cx="34" cy="39" r="2.6" fill="#ff66b2"/>
+      <circle class="twinkle" cx="43" cy="43" r="2.4" fill="#ffe066"/>
+      <circle class="twinkle d1" cx="18" cy="57" r="2.8" fill="#ff4d4d"/>
+      <circle class="twinkle d2" cx="30" cy="54" r="2.6" fill="#66ff99"/>
+      <circle class="twinkle d3" cx="40" cy="59" r="2.8" fill="#4da6ff"/>
+      <circle class="twinkle" cx="48" cy="56" r="2.3" fill="#ffd45c"/>
+    </svg>
+
+    <!-- 4. Gorro rojo de Papá Noel -->
+    <svg class="motif m-hat" viewBox="0 0 64 64" fill="none">
+      <path d="M12 44 C14 20, 32 10, 48 22 C52 25, 54 30, 54 35 L46 37 C44 31, 41 28, 36 28 C28 28, 22 35, 20 44 Z" fill="#d62828"/>
+      <rect x="8" y="42" width="42" height="10" rx="5" fill="#f8f9fa"/>
+      <circle cx="53" cy="38" r="6" fill="#ffffff"/>
+    </svg>
+
+    <!-- 5. Niño Jesús con detalles dorados de rey -->
+    <svg class="motif m-nativity" viewBox="0 0 72 64" fill="none">
+      <path d="M14 54 L26 36 M58 54 L46 36" stroke="#8d5524" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M14 36 H58 L50 48 H22 Z" fill="#a47148"/>
+      <path d="M16 36 L22 30 M24 36 L28 29 M36 36 L36 28 M46 36 L44 29 M56 36 L50 30" stroke="#ffd45c" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="36" cy="22" r="11" fill="#ffd45c" fill-opacity="0.28" stroke="#ffd45c" stroke-width="1.8"/>
+      <path d="M29 16 L31 10 L36 14 L41 10 L43 16 Z" fill="#ffd45c" stroke="#d49b00" stroke-width="0.8"/>
+      <circle cx="36" cy="22" r="6.5" fill="#f6d5b0"/>
+      <ellipse cx="36" cy="35" rx="13" ry="7.5" fill="#ffffff" stroke="#e2d9c8" stroke-width="1.2"/>
+      <path d="M28 31 L44 39 M28 39 L44 31" stroke="#e0d6c2" stroke-width="1.2"/>
+    </svg>
+
+    <!-- 6. Campana dorada -->
+    <svg class="motif m-bell" viewBox="0 0 64 64" fill="none">
+      <path d="M32 14 C21 14 16 23 16 34 C16 42 12 46 9 49 H55 C52 46 48 42 48 34 C48 23 43 14 32 14 Z" fill="#f5c542" stroke="#d49b00" stroke-width="1.8"/>
+      <circle cx="32" cy="52" r="5" fill="#d49b00"/>
+      <path d="M32 14 L20 6 L22 18 Z M32 14 L44 6 L42 18 Z" fill="#d62828"/>
+      <circle cx="32" cy="14" r="3" fill="#b71c1c"/>
+    </svg>
+
+    <!-- 7. Muérdago -->
+    <svg class="motif m-mistletoe" viewBox="0 0 64 64" fill="none">
+      <path d="M32 48 C18 40 10 26 14 12 C24 16 30 28 32 48 Z" fill="#2d9348" stroke="#1b5e2e" stroke-width="1.5"/>
+      <path d="M32 48 C46 40 54 26 50 12 C40 16 34 28 32 48 Z" fill="#25803d" stroke="#1b5e2e" stroke-width="1.5"/>
+      <circle cx="32" cy="44" r="4.5" fill="#e63946"/>
+      <circle cx="26" cy="50" r="4" fill="#d62828"/>
+      <circle cx="38" cy="50" r="4" fill="#d62828"/>
+    </svg>
+  </div>
+
+  <main class="card">
+    <span class="badge">Navidad · Año Nuevo · Reyes</span>
+    <h1>¡Felices Fiestas!</h1>
+    <p class="recipient" id="saludo">Querida persona,</p>
+    <p class="message" id="mensaje">Que estos días estén llenos de calma, buena compañía y pequeños momentos que valgan la pena recordar. Te deseo un cierre de año tranquilo y un Año Nuevo cargado de salud y nuevos proyectos.</p>
+    <footer class="signature">Con todo cariño</footer>
+  </main>
+
+  <script>
+    (() => {
+      // 1. Lectura segura del parámetro ?nombre=
+      const params = new URLSearchParams(window.location.search);
+      const nombre = params.get('nombre');
+      if (nombre && nombre.trim() !== '') {
+        document.getElementById('saludo').textContent = `${nombre.trim()},`;
+      }
+
+      // 2. Control del villancico
+      const audio = document.getElementById('bgMusic');
+      const audioBtn = document.getElementById('audioToggle');
+
+      function setAudioUI(playing) {
+        audioBtn.setAttribute('aria-pressed', String(playing));
+        const label = playing ? 'Silenciar villancico' : 'Activar villancico';
+        audioBtn.setAttribute('aria-label', label);
+        audioBtn.setAttribute('title', label);
+      }
+
+      audioBtn.addEventListener('click', async () => {
+        if (audio.paused) {
+          try {
+            await audio.play();
+            setAudioUI(true);
+          } catch {
+            // Si falta el .mp3 o el navegador bloquea la reproducción, no rompe nada
+            setAudioUI(false);
+          }
+        } else {
+          audio.pause();
+          setAudioUI(false);
+        }
+      });
+
+      // 3. Motor adaptativo de trayectorias según relación de aspecto del viewport
+      const motifs = Array.from(document.querySelectorAll('.motif'));
+      const durations = [5.1, 6.4, 5.7, 4.9, 6.8, 5.4, 6.1];
+      const delays    = [0, 1.1, 2.3, 0.6, 3.0, 1.8, 2.6];
+      const portraitTilts  = [-20, 14, -10, 22, -16, 12, -8];
+      const landscapeTilts = [-14, 10, -18, 12, -8, 16, -12];
+
+      function updateTrajectories() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const ratio = vw / vh;
+
+        const isPortrait  = ratio < (4 / 6);
+        const isLandscape = ratio > (6 / 4);
+
+        const cx = vw / 2;
+        const cy = vh / 2;
+        const travel = Math.hypot(vw, vh) * 0.68;
+
+        motifs.forEach((el, i) => {
+          const dir = i % 2 === 0 ? 1 : -1;
+          let angleDeg = 0;
+          let offsetX = 0;
+          let offsetY = 0;
+
+          if (isPortrait) {
+            angleDeg = (dir === 1 ? 90 : 270) + portraitTilts[i];
+            offsetX = ((i - 3) / 6) * vw * 0.72;
+          } else if (isLandscape) {
+            angleDeg = (dir === 1 ? 0 : 180) + landscapeTilts[i];
+            offsetY = ((i - 3) / 6) * vh * 0.72;
+          } else {
+            angleDeg = (i * (360 / motifs.length) + 18) % 360;
+          }
+
+          const rad = (angleDeg * Math.PI) / 180;
+          const startX = cx + offsetX - Math.cos(rad) * travel;
+          const startY = cy + offsetY - Math.sin(rad) * travel;
+          const endX   = cx + offsetX + Math.cos(rad) * travel;
+          const endY   = cy + offsetY + Math.sin(rad) * travel;
+
+          el.style.setProperty('--start-x', `${startX.toFixed(1)}px`);
+          el.style.setProperty('--start-y', `${startY.toFixed(1)}px`);
+          el.style.setProperty('--end-x', `${endX.toFixed(1)}px`);
+          el.style.setProperty('--end-y', `${endY.toFixed(1)}px`);
+          el.style.setProperty('--dur', `${durations[i]}s`);
+          el.style.setProperty('--delay', `${delays[i]}s`);
+          el.style.setProperty('--rot', el.classList.contains('m-star') ? `${angleDeg}deg` : '0deg');
+        });
+      }
+
+      updateTrajectories();
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(updateTrajectories, 120);
+      });
+
+      // 4. Carga aleatoria robusta ("a prueba de 404") de mensaje1.txt ... mensaje9.txt
+      async function fetchTextoConTimeout(url, timeoutMs = 2500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { cache: 'no-cache', signal: controller.signal });
+          if (!res.ok) return null;
+          const text = (await res.text()).trim();
+          return text.length > 0 ? text : null;
+        } catch {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function cargarMensajeAleatorio() {
+        if (window.location.protocol === 'file:') return;
+
+        const maxFicheros = 9;
+        const urls = Array.from({ length: maxFicheros }, (_, i) => `./mensaje${i + 1}.txt`);
+
+        const resultados = await Promise.allSettled(
+          urls.map(url => fetchTextoConTimeout(url))
+        );
+
+        const mensajesValidos = resultados
+          .filter(r => r.status === 'fulfilled' && typeof r.value === 'string')
+          .map(r => r.value);
+
+        if (mensajesValidos.length === 0) return;
+
+        const elegido = mensajesValidos[Math.floor(Math.random() * mensajesValidos.length)];
+        const elMensaje = document.getElementById('mensaje');
+        if (elMensaje) {
+          elMensaje.style.opacity = '0';
+          setTimeout(() => {
+            elMensaje.textContent = elegido;
+            elMensaje.style.opacity = '1';
+          }, 200);
+        }
+      }
+
+      cargarMensajeAleatorio();
+    })();
+  </script>
+</body>
+</html>
