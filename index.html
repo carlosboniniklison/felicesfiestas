@@ -433,50 +433,57 @@
       const portraitTilts  = [-20, 14, -10, 22, -16, 12, -8];
       const landscapeTilts = [-14, 10, -18, 12, -8, 16, -12];
 
-      function updateTrajectories() {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const ratio = vw / vh;
+function updateTrajectories() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const ratio = vw / vh;
 
-        const isPortrait  = ratio < (4 / 6);
-        const isLandscape = ratio > (6 / 4);
+  const isPortrait  = ratio < (4 / 6);
+  const isLandscape = ratio > (6 / 4);
 
-        const cx = vw / 2;
-        const cy = vh / 2;
-        const travel = Math.hypot(vw, vh) * 0.68;
+  const cx = vw / 2;
+  const cy = vh / 2;
+  const travel = Math.hypot(vw, vh) * 0.72;
 
-        motifs.forEach((el, i) => {
-          const dir = i % 2 === 0 ? 1 : -1;
-          let angleDeg = 0;
-          let offsetX = 0;
-          let offsetY = 0;
+  // Sentidos alternos explícitos para los 7 iconos:
+  // 1 = baja / derecha, -1 = sube / izquierda
+  const directions = [1, -1, 1, -1, 1, -1, 1];
 
-          if (isPortrait) {
-            angleDeg = (dir === 1 ? 90 : 270) + portraitTilts[i];
-            offsetX = ((i - 3) / 6) * vw * 0.72;
-          } else if (isLandscape) {
-            angleDeg = (dir === 1 ? 0 : 180) + landscapeTilts[i];
-            offsetY = ((i - 3) / 6) * vh * 0.72;
-          } else {
-            angleDeg = (i * (360 / motifs.length) + 18) % 360;
-          }
+  motifs.forEach((el, i) => {
+    const dir = directions[i];
+    let angleDeg = 0;
+    let offsetX = 0;
+    let offsetY = 0;
 
-          const rad = (angleDeg * Math.PI) / 180;
-          const startX = cx + offsetX - Math.cos(rad) * travel;
-          const startY = cy + offsetY - Math.sin(rad) * travel;
-          const endX   = cx + offsetX + Math.cos(rad) * travel;
-          const endY   = cy + offsetY + Math.sin(rad) * travel;
+    if (isPortrait) {
+      // Unos bajan (90°) y otros suben (270°), cada uno con su inclinación
+      angleDeg = (dir === 1 ? 90 : 270) + portraitTilts[i];
+      offsetX = ((i - 3) / 6) * vw * 0.76;
+    } else if (isLandscape) {
+      // Unos van a la derecha (0°) y otros a la izquierda (180°), con inclinación
+      angleDeg = (dir === 1 ? 0 : 180) + landscapeTilts[i];
+      offsetY = ((i - 3) / 6) * vh * 0.76;
+    } else {
+      // Casi cuadrado (4:6 a 6:4): repartidos en 360° pero alternando sentidos opuestos
+      const baseAngle = (i * (360 / motifs.length) + 18) % 360;
+      angleDeg = dir === 1 ? baseAngle : (baseAngle + 180) % 360;
+    }
 
-          el.style.setProperty('--start-x', `${startX.toFixed(1)}px`);
-          el.style.setProperty('--start-y', `${startY.toFixed(1)}px`);
-          el.style.setProperty('--end-x', `${endX.toFixed(1)}px`);
-          el.style.setProperty('--end-y', `${endY.toFixed(1)}px`);
-          el.style.setProperty('--dur', `${durations[i]}s`);
-          el.style.setProperty('--delay', `${delays[i]}s`);
-          el.style.setProperty('--rot', el.classList.contains('m-star') ? `${angleDeg}deg` : '0deg');
-        });
-      }
+    const rad = (angleDeg * Math.PI) / 180;
+    const startX = cx + offsetX - Math.cos(rad) * travel;
+    const startY = cy + offsetY - Math.sin(rad) * travel;
+    const endX   = cx + offsetX + Math.cos(rad) * travel;
+    const endY   = cy + offsetY + Math.sin(rad) * travel;
 
+    el.style.setProperty('--start-x', `${startX.toFixed(1)}px`);
+    el.style.setProperty('--start-y', `${startY.toFixed(1)}px`);
+    el.style.setProperty('--end-x', `${endX.toFixed(1)}px`);
+    el.style.setProperty('--end-y', `${endY.toFixed(1)}px`);
+    el.style.setProperty('--dur', `${durations[i]}s`);
+    el.style.setProperty('--delay', `${delays[i]}s`);
+    el.style.setProperty('--rot', el.classList.contains('m-star') ? `${angleDeg}deg` : '0deg');
+  });
+}
       updateTrajectories();
       let resizeTimer;
       window.addEventListener('resize', () => {
