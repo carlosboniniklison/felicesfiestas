@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <!--
   ==============================================================================
-  USO:
-individual: https://carlosboniniklison.github.io/felicesfiestas/?nombre=NOMBRE
-grupal: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compañeros y Profesores&g=1
-o también: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compa%C3%B1eros%20y%20Profesores&g=1
+  USO: https://carlosboniniklison.github.io/felicesfiestas/?nombre=NOMBRE
+       https://carlosboniniklison.github.io/felicesfiestas/?nombre=QUERIDOS AMIGOS&g=1
   Proyecto: Tarjeta de felicitación web (Felices Fiestas)
   Autor:    Carlos Boni con ayuda de Gemini Pro - Hydrogen
   Fecha:    Diciembre de 2026
@@ -57,60 +55,6 @@ o también: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compa%C3
       padding: clamp(1rem, 4vw, 2.5rem);
       overflow: hidden;
       position: relative;
-    }
-
-    /* Botón de audio navideño arriba a la derecha */
-    .audio-btn {
-      position: fixed;
-      top: clamp(0.85rem, 3vw, 1.5rem);
-      right: clamp(0.85rem, 3vw, 1.5rem);
-      z-index: 10;
-      width: clamp(44px, 8vw, 52px);
-      height: clamp(44px, 8vw, 52px);
-      border-radius: 50%;
-      border: 1px solid var(--gold-soft);
-      background: rgba(15, 15, 24, 0.65);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      color: var(--gold);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      animation: invitePulse 2.4s ease-in-out infinite;
-    }
-
-    .audio-btn:hover {
-      transform: scale(1.08);
-      border-color: var(--gold);
-    }
-
-    .audio-btn:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 3px;
-    }
-
-    .audio-btn[aria-pressed="true"] {
-      animation: none;
-      border-color: var(--gold);
-      box-shadow: 0 0 18px rgba(255, 212, 92, 0.4);
-      background: rgba(30, 26, 14, 0.78);
-    }
-
-    .audio-btn svg {
-      width: 62%;
-      height: 62%;
-    }
-
-    .audio-btn .icon-on { display: none; }
-    .audio-btn .icon-off { display: block; }
-    .audio-btn[aria-pressed="true"] .icon-on { display: block; }
-    .audio-btn[aria-pressed="true"] .icon-off { display: none; }
-
-    @keyframes invitePulse {
-      0%, 100% { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(255, 212, 92, 0.35); }
-      50%      { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(255, 212, 92, 0); }
     }
 
     /* Nieve */
@@ -179,12 +123,56 @@ o también: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compa%C3
       background: var(--card-bg);
       border: 1px solid var(--gold-soft);
       border-radius: var(--radius);
-      padding: clamp(2rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 2.75rem);
+      padding: clamp(2.25rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 2.75rem);
       text-align: center;
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
+
+    /* Botón de audio minimalista en blanco y negro dentro de la tarjeta */
+    .audio-btn {
+      position: absolute;
+      top: clamp(0.75rem, 2.5vw, 1.15rem);
+      right: clamp(0.75rem, 2.5vw, 1.15rem);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f0f0f0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+
+    .audio-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.65);
+      transform: scale(1.06);
+    }
+
+    .audio-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .audio-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: #0b0b10;
+      border-color: #ffffff;
+    }
+
+    .audio-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .audio-btn .icon-on { display: none; }
+    .audio-btn .icon-off { display: block; }
+    .audio-btn[aria-pressed="true"] .icon-on { display: block; }
+    .audio-btn[aria-pressed="true"] .icon-off { display: none; }
 
     .badge {
       display: inline-block;
@@ -269,7 +257,7 @@ o también: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compa%C3
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .snow, .twinkle, .audio-btn { animation: none; }
+      .snow, .twinkle { animation: none; }
       .motif {
         animation: none;
         opacity: 0.5;
@@ -281,35 +269,6 @@ o también: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compa%C3
 <body>
   <!-- Villancico en la misma carpeta -->
   <audio id="bgMusic" src="./villancico.mp3" loop preload="none"></audio>
-
-  <!-- Botón altavoz navideño -->
-  <button
-    type="button"
-    id="audioToggle"
-    class="audio-btn"
-    aria-pressed="false"
-    aria-label="Activar villancico"
-    title="Activar villancico"
-  >
-    <!-- Icono: desactivado (invita a pulsar) -->
-    <svg class="icon-off" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <path d="M16 11 C11 9 8 6 9 2 C13 4 15 7 16 11 Z" fill="#2d9348"/>
-      <path d="M16 11 C21 9 24 6 23 2 C19 4 17 7 16 11 Z" fill="#25803d"/>
-      <circle cx="16" cy="11" r="2.2" fill="#e63946"/>
-      <path d="M6 16 H11 L18 10 V28 L11 22 H6 Z" fill="#ffd45c" stroke="#ffd45c" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M23 15 L31 23 M31 15 L23 23" stroke="#e63946" stroke-width="2.4" stroke-linecap="round"/>
-    </svg>
-
-    <!-- Icono: activado (sonando con ondas) -->
-    <svg class="icon-on" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <path d="M16 11 C11 9 8 6 9 2 C13 4 15 7 16 11 Z" fill="#2d9348"/>
-      <path d="M16 11 C21 9 24 6 23 2 C19 4 17 7 16 11 Z" fill="#25803d"/>
-      <circle cx="16" cy="11" r="2.2" fill="#e63946"/>
-      <path d="M6 16 H11 L18 10 V28 L11 22 H6 Z" fill="#ffd45c" stroke="#ffd45c" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M22 14.5 C24.5 17 24.5 21 22 23.5" stroke="#ffd45c" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M26 11 C30.5 15.5 30.5 22.5 26 27" stroke="#ffd45c" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
-    </svg>
-  </button>
 
   <div class="snow" aria-hidden="true"></div>
 
@@ -397,6 +356,30 @@ o también: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compa%C3
   </div>
 
   <main class="card">
+    <!-- Altavoz minimalista blanco/negro dentro de la tarjeta -->
+    <button
+      type="button"
+      id="audioToggle"
+      class="audio-btn"
+      aria-pressed="false"
+      aria-label="Activar villancico"
+      title="Activar villancico"
+    >
+      <!-- Icono: desactivado -->
+      <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+
+      <!-- Icono: activado -->
+      <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+    </button>
+
     <span class="badge">Navidad · Año Nuevo · Reyes</span>
     <h1>¡Felices Fiestas!</h1>
     <p class="recipient" id="saludo">Querida persona,</p>
@@ -406,7 +389,8 @@ o también: https://carlosboniniklison.github.io/felicesfiestas/?nombre=Compa%C3
       <button type="button" id="reloadBtn" class="reload-btn">recargar</button>
     </footer>
   </main>
-<script>
+
+  <script>
     (() => {
       // 1. Lectura segura de parámetros de la URL (?nombre=... y opcionalmente ?g=1)
       const params = new URLSearchParams(window.location.search);
