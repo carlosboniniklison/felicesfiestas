@@ -403,14 +403,27 @@
       <button type="button" id="reloadBtn" class="reload-btn">recargar</button>
     </footer>
   </main>
-
-  <script>
+<script>
     (() => {
-      // 1. Lectura segura del parámetro ?nombre=
+      // 1. Lectura segura de parámetros de la URL (?nombre=... y opcionalmente ?g=1)
       const params = new URLSearchParams(window.location.search);
       const nombre = params.get('nombre');
       if (nombre && nombre.trim() !== '') {
         document.getElementById('saludo').textContent = `${nombre.trim()},`;
+      }
+
+      const esSaludoGrupal = params.has('g') && params.get('g') !== '0';
+
+      // Ocultar el botón "recargar" si es un saludo grupal
+      const reloadBtn = document.getElementById('reloadBtn');
+      if (reloadBtn) {
+        if (esSaludoGrupal) {
+          reloadBtn.style.display = 'none';
+        } else {
+          reloadBtn.addEventListener('click', () => {
+            window.location.reload();
+          });
+        }
       }
 
       // 2. Control del villancico
@@ -572,7 +585,7 @@
         }, 180);
       });
 
-      // 4. Carga aleatoria robusta ("a prueba de 404") de mensaje1.txt ... mensaje9.txt
+      // 4. Carga de mensaje: grupal (si viene ?g=1 u otro valor en g) o aleatorio (mensaje1..9.txt)
       async function fetchTextoConTimeout(url, timeoutMs = 2500) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -588,23 +601,35 @@
         }
       }
 
-      async function cargarMensajeAleatorio() {
+      async function cargarMensaje() {
         if (window.location.protocol === 'file:') return;
 
-        const maxFicheros = 9;
-        const urls = Array.from({ length: maxFicheros }, (_, i) => `./mensaje${i + 1}.txt`);
+        let elegido = null;
 
-        const resultados = await Promise.allSettled(
-          urls.map(url => fetchTextoConTimeout(url))
-        );
+        if (esSaludoGrupal) {
+          elegido = await fetchTextoConTimeout('./mensajegrupal.txt');
+        }
 
-        const mensajesValidos = resultados
-          .filter(r => r.status === 'fulfilled' && typeof r.value === 'string')
-          .map(r => r.value);
+        // Si no es grupal (o si mensajegrupal.txt fallara/no existiera), usa el flujo aleatorio normal
+        if (!elegido) {
+          const maxFicheros = 9;
+          const urls = Array.from({ length: maxFicheros }, (_, i) => `./mensaje${i + 1}.txt`);
 
-        if (mensajesValidos.length === 0) return;
+          const resultados = await Promise.allSettled(
+            urls.map(url => fetchTextoConTimeout(url))
+          );
 
-        const elegido = mensajesValidos[Math.floor(Math.random() * mensajesValidos.length)];
+          const mensajesValidos = resultados
+            .filter(r => r.status === 'fulfilled' && typeof r.value === 'string')
+            .map(r => r.value);
+
+          if (mensajesValidos.length > 0) {
+            elegido = mensajesValidos[Math.floor(Math.random() * mensajesValidos.length)];
+          }
+        }
+
+        if (!elegido) return;
+
         const elMensaje = document.getElementById('mensaje');
         if (elMensaje) {
           elMensaje.style.opacity = '0';
@@ -615,15 +640,7 @@
         }
       }
 
-      cargarMensajeAleatorio();
-
-      // 5. Botón para recargar la página y obtener un mensaje nuevo (mantiene el ?nombre=)
-      const reloadBtn = document.getElementById('reloadBtn');
-      if (reloadBtn) {
-        reloadBtn.addEventListener('click', () => {
-          window.location.reload();
-        });
-      }
+      cargarMensaje();
     })();
   </script>
 </body>
