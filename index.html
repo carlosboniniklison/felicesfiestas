@@ -139,23 +139,23 @@
       z-index: 1;
       overflow: hidden;
     }
+
     .motif {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: clamp(46px, 7.5vw, 76px);
-          height: auto;
-          opacity: 0;
-          will-change: transform, opacity;
-          filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
-          transform-origin: center center;
-        }
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: clamp(46px, 7.5vw, 76px);
+      height: auto;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
+      transform-origin: center center;
+    }
 
     .m-star     { width: clamp(110px, 18vw, 190px); filter: drop-shadow(0 0 14px rgba(140, 210, 255, 0.85)); }
     .m-sleigh   { width: clamp(100px, 16vw, 165px); }
     .m-tree     { width: clamp(58px, 9vw, 90px); }
     .m-nativity { width: clamp(60px, 9.5vw, 94px); }
-
 
     /* Parpadeo de luces del árbol */
     .twinkle { animation: blink 1.2s ease-in-out infinite alternate; }
@@ -222,11 +222,47 @@
     }
 
     .signature {
-      font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+      font-size: clamp(1rem, 2.4vw, 1.15rem);
       color: var(--gold);
       border-top: 1px solid rgba(255, 212, 92, 0.3);
       padding-top: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .signature-name {
+      font-style: italic;
       letter-spacing: 0.04em;
+    }
+
+    .reload-btn {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      background: rgba(255, 212, 92, 0.10);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 0.45rem 1.2rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .reload-btn:hover {
+      background: rgba(255, 212, 92, 0.22);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .reload-btn:active {
+      transform: scale(0.97);
+    }
+
+    .reload-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -240,7 +276,7 @@
   </style>
 </head>
 <body>
-  <!-- Villancico en la misma carpeta (renombra el src si tu .mp3 se llama distinto) -->
+  <!-- Villancico en la misma carpeta -->
   <audio id="bgMusic" src="./villancico.mp3" loop preload="none"></audio>
 
   <!-- Botón altavoz navideño -->
@@ -254,25 +290,19 @@
   >
     <!-- Icono: desactivado (invita a pulsar) -->
     <svg class="icon-off" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <!-- Hoja de muérdago y bayas -->
       <path d="M16 11 C11 9 8 6 9 2 C13 4 15 7 16 11 Z" fill="#2d9348"/>
       <path d="M16 11 C21 9 24 6 23 2 C19 4 17 7 16 11 Z" fill="#25803d"/>
       <circle cx="16" cy="11" r="2.2" fill="#e63946"/>
-      <!-- Altavoz -->
       <path d="M6 16 H11 L18 10 V28 L11 22 H6 Z" fill="#ffd45c" stroke="#ffd45c" stroke-width="1.2" stroke-linejoin="round"/>
-      <!-- Marca de silencio -->
       <path d="M23 15 L31 23 M31 15 L23 23" stroke="#e63946" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
 
     <!-- Icono: activado (sonando con ondas) -->
     <svg class="icon-on" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <!-- Hoja de muérdago y bayas -->
       <path d="M16 11 C11 9 8 6 9 2 C13 4 15 7 16 11 Z" fill="#2d9348"/>
       <path d="M16 11 C21 9 24 6 23 2 C19 4 17 7 16 11 Z" fill="#25803d"/>
       <circle cx="16" cy="11" r="2.2" fill="#e63946"/>
-      <!-- Altavoz -->
       <path d="M6 16 H11 L18 10 V28 L11 22 H6 Z" fill="#ffd45c" stroke="#ffd45c" stroke-width="1.2" stroke-linejoin="round"/>
-      <!-- Ondas sonoras -->
       <path d="M22 14.5 C24.5 17 24.5 21 22 23.5" stroke="#ffd45c" stroke-width="2.2" stroke-linecap="round"/>
       <path d="M26 11 C30.5 15.5 30.5 22.5 26 27" stroke="#ffd45c" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
     </svg>
@@ -368,7 +398,10 @@
     <h1>¡Felices Fiestas!</h1>
     <p class="recipient" id="saludo">Querida persona,</p>
     <p class="message" id="mensaje">Que estos días estén llenos de calma, buena compañía y pequeños momentos que valgan la pena recordar. Te deseo un cierre de año tranquilo y un Año Nuevo cargado de salud y nuevos proyectos.</p>
-    <footer class="signature">Con todo mi afecto, Carlos Boni</br> (si recargás -> más mensajes)</footer>
+    <footer class="signature">
+      <span class="signature-name">Carlos Boni</span>
+      <button type="button" id="reloadBtn" class="reload-btn">recargar</button>
+    </footer>
   </main>
 
   <script>
@@ -397,7 +430,6 @@
             await audio.play();
             setAudioUI(true);
           } catch {
-            // Si falta el .mp3 o el navegador bloquea la reproducción, no rompe nada
             setAudioUI(false);
           }
         } else {
@@ -406,7 +438,7 @@
         }
       });
 
-// 3. Motor dinámico independiente con Web Animations API
+      // 3. Motor dinámico independiente con Web Animations API
       const motifs = Array.from(document.querySelectorAll('.motif'));
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const activeAnimations = new Map();
@@ -426,47 +458,40 @@
         let startX, startY, endX, endY;
 
         if (isPortrait) {
-          // Borde superior ↔ borde inferior, con entrada/salida aleatoria en el ancho
           const goDown = Math.random() < 0.5;
           startX = rand(0.05, 0.95) * vw;
           endX   = rand(0.05, 0.95) * vw;
           startY = goDown ? -pad : vh + pad;
           endY   = goDown ? vh + pad : -pad;
         } else if (isLandscape) {
-          // Borde izquierdo ↔ borde derecho, con entrada/salida aleatoria en el alto
           const goRight = Math.random() < 0.5;
           startX = goRight ? -pad : vw + pad;
           endX   = goRight ? vw + pad : -pad;
           startY = rand(0.08, 0.92) * vh;
           endY   = rand(0.08, 0.92) * vh;
         } else {
-          // Casi cuadrado (4:6 a 6:4): elige un borde aleatorio y cruza hacia el opuesto
           const edge = Math.floor(Math.random() * 4);
-          if (edge === 0) {      // Arriba → Abajo
+          if (edge === 0) {
             startX = rand(0.05, 0.95) * vw; startY = -pad;
             endX   = rand(0.05, 0.95) * vw; endY   = vh + pad;
-          } else if (edge === 1) { // Abajo → Arriba
+          } else if (edge === 1) {
             startX = rand(0.05, 0.95) * vw; startY = vh + pad;
             endX   = rand(0.05, 0.95) * vw; endY   = -pad;
-          } else if (edge === 2) { // Izquierda → Derecha
+          } else if (edge === 2) {
             startX = -pad;      startY = rand(0.05, 0.95) * vh;
             endX   = vw + pad;  endY   = rand(0.05, 0.95) * vh;
-          } else {               // Derecha → Izquierda
+          } else {
             startX = vw + pad;  startY = rand(0.05, 0.95) * vh;
             endX   = -pad;      endY   = rand(0.05, 0.95) * vh;
           }
         }
 
-        // Velocidad aleatoria entre la actual (~5 s) y la mitad de rápido (~13.5 s)
         const duration = rand(5000, 13500);
-
-        // Escala variable entre -20% (0.8) y +20% (1.2) con punto máximo aleatorio
         const peakOffset = rand(0.18, 0.82);
         const peakScale  = rand(1.06, 1.20);
         const startScale = rand(0.80, 0.96);
         const endScale   = rand(0.80, 0.96);
 
-        // Ángulo real del vector (para orientar la estrella fugaz con su cola)
         const angleDeg = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
         const rot = el.classList.contains('m-star') ? angleDeg : 0;
 
@@ -518,7 +543,6 @@
 
         activeAnimations.set(el, anim);
 
-        // Al terminar el viaje, pausa breve aleatoria y lanza un recorrido completamente nuevo
         anim.onfinish = () => {
           const timer = setTimeout(() => launchMotif(el), rand(150, 1800));
           pendingTimers.set(el, timer);
@@ -529,7 +553,6 @@
         if (reducedMotion) return;
         motifs.forEach((el, i) => {
           clearTimeout(pendingTimers.get(el));
-          // Arranque escalonado e independiente para que no coincidan en el inicio
           const initialDelay = i * 450 + rand(0, 1600);
           const timer = setTimeout(() => launchMotif(el), initialDelay);
           pendingTimers.set(el, timer);
@@ -547,64 +570,6 @@
             launchMotif(el);
           });
         }, 180);
-      });
-
-function updateTrajectories() {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const ratio = vw / vh;
-
-  const isPortrait  = ratio < (4 / 6);
-  const isLandscape = ratio > (6 / 4);
-
-  const cx = vw / 2;
-  const cy = vh / 2;
-  const travel = Math.hypot(vw, vh) * 0.72;
-
-  // Sentidos alternos explícitos para los 7 iconos:
-  // 1 = baja / derecha, -1 = sube / izquierda
-  const directions = [1, -1, 1, -1, 1, -1, 1];
-
-  motifs.forEach((el, i) => {
-    const dir = directions[i];
-    let angleDeg = 0;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    if (isPortrait) {
-      // Unos bajan (90°) y otros suben (270°), cada uno con su inclinación
-      angleDeg = (dir === 1 ? 90 : 270) + portraitTilts[i];
-      offsetX = ((i - 3) / 6) * vw * 0.76;
-    } else if (isLandscape) {
-      // Unos van a la derecha (0°) y otros a la izquierda (180°), con inclinación
-      angleDeg = (dir === 1 ? 0 : 180) + landscapeTilts[i];
-      offsetY = ((i - 3) / 6) * vh * 0.76;
-    } else {
-      // Casi cuadrado (4:6 a 6:4): repartidos en 360° pero alternando sentidos opuestos
-      const baseAngle = (i * (360 / motifs.length) + 18) % 360;
-      angleDeg = dir === 1 ? baseAngle : (baseAngle + 180) % 360;
-    }
-
-    const rad = (angleDeg * Math.PI) / 180;
-    const startX = cx + offsetX - Math.cos(rad) * travel;
-    const startY = cy + offsetY - Math.sin(rad) * travel;
-    const endX   = cx + offsetX + Math.cos(rad) * travel;
-    const endY   = cy + offsetY + Math.sin(rad) * travel;
-
-    el.style.setProperty('--start-x', `${startX.toFixed(1)}px`);
-    el.style.setProperty('--start-y', `${startY.toFixed(1)}px`);
-    el.style.setProperty('--end-x', `${endX.toFixed(1)}px`);
-    el.style.setProperty('--end-y', `${endY.toFixed(1)}px`);
-    el.style.setProperty('--dur', `${durations[i]}s`);
-    el.style.setProperty('--delay', `${delays[i]}s`);
-    el.style.setProperty('--rot', el.classList.contains('m-star') ? `${angleDeg}deg` : '0deg');
-  });
-}
-      updateTrajectories();
-      let resizeTimer;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(updateTrajectories, 120);
       });
 
       // 4. Carga aleatoria robusta ("a prueba de 404") de mensaje1.txt ... mensaje9.txt
@@ -651,6 +616,14 @@ function updateTrajectories() {
       }
 
       cargarMensajeAleatorio();
+
+      // 5. Botón para recargar la página y obtener un mensaje nuevo (mantiene el ?nombre=)
+      const reloadBtn = document.getElementById('reloadBtn');
+      if (reloadBtn) {
+        reloadBtn.addEventListener('click', () => {
+          window.location.reload();
+        });
+      }
     })();
   </script>
 </body>
